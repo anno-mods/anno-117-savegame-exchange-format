@@ -13,14 +13,13 @@ Draft artifacts are in this checkout: `schema/`, `spec/`, `fixtures/`, `tests/va
 - JSON Schema (draft 2020-12) for the envelope and all catalog keys; no closed lists for regions, building kinds,
   effect kinds, source kinds or DLC names (R19).
 - Specification text: key catalog with scope, type, writers and placement (core / core-optional / extension), area key
-  layout, coordinate system, conversion rules, the reference trade-flow derivation (R37, R51).
+  layout, coordinate system, conversion rules, the trade-flow derivations (R37, R51).
 - Conformance fixtures shared by all implementations (R20, R35): minimal file, unknown generator, newer minor
   version, preserved unknown fields, deletion and rename of islands, unknown region/building/effect GUIDs, trade
   constellations, construction materials (4 sawmills on Cinis).
 - One vendoring script (`scripts/vendor.py`) and release tags per format version; the other repos vendor schema and
   fixtures at a tag and check the copy.
-- Settled before the first tag: the reference derivation rule (layout decision LD9) and the catalog rows the planner needs
-  (planner decision PD4).
+- Planner-only data stays in `ext.planner`; the island inputs both tools share are catalog keys.
 
 ## Planner (Taludas)
 
@@ -68,9 +67,10 @@ Draft artifacts are in this checkout: `schema/`, `spec/`, `fixtures/`, `tests/va
 
 ## Open questions
 
-- The reference derivation rule for relay stops and order-dependent routes, and the accuracy figures of the final rule
-  (layout decision LD9).
-- Latium and Albion campaign maps have no planner template: decide how the planner shows distances for them.
+- The 1.0 tag follows once the calculator and the planner implement the format.
+- Third-party traders as suppliers (`{"trader": GUID}` with trader harbours): postponed. Writers keep them in
+  `ext.<generator>`.
+- Accuracy of the hop chain and the source-to-sink derivation against recorded flows.
 - Spacing and order of the storage-trend buffer; whether generation and consumption are per minute.
 - Whether a hand-checked in-game list of buildings reached by a second street-distance effect agrees.
 - A save-time field for `source.saveTime` (layout decision LD10).

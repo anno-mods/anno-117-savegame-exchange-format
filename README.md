@@ -5,8 +5,8 @@ Research and reference implementation for a tool-neutral exchange format between
 bundles the requirements, the investigations, the scripts, the saves and the tests needed to review the work and to
 implement the planner side.
 
-Status: the draft schema, specification text and fixtures are available in this checkout. Consumer integration,
-planner catalog review (PD4) and the reference trade derivation decision (LD9) remain before a v1.0.0 release.
+Status: the draft schema, specification text and fixtures are available in this checkout. Consumer integration
+remains before a v1.0.0 release.
 The standalone release repository is planned as `anno-117-exchange-format`; this evidence bundle is not a release.
 
 This is the `evidence` branch. `main` carries the specification, general findings and roadmap only; this branch adds

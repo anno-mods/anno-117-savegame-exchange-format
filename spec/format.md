@@ -1,7 +1,6 @@
 # Anno 117 exchange format, version 1.0 draft
 
 The draft wire contract consists of this specification and the schema.
-Release gates are the planner catalog review (PD4) and the trade derivation decision and measurements (LD9).
 The machine-readable contract is
 `schema/anno117-exchange.schema.json` (JSON Schema draft 2020-12); the examples are in `fixtures/`.
 `R<n>` and `AE<n>` refer to the requirements document of the planning repository
@@ -46,16 +45,16 @@ key makes older files invalid.
 | `source` | `kind` (savegame, tool, manual; open), `file`, `savegameFormatVersion`, `gameVersion`, `saveTime` | core-optional |
 | `name` | Plan name | core-optional |
 | `settings.dlcs` | Owned DLC numbers: 1 Prophecies of Ash (calculator key `DLC01_Prophecies_of_Ash`, GUID 67902), 2 The Hippodrome (`DLC02_The_Hippodrome`, 67903), 3 Dawn of the Delta (`DLC03_Dawn_of_Delta`, 67904). A number not in the list is kept. A DLC absent from the list is not owned; absent `settings.dlcs` states nothing | core-optional |
-| `settings.difficulty`, `.volcano`, `.seasons`, `.map` | Difficulty options (`needConsumption` option id), eruption cycle, Nile season assumptions, map template/size/expansions | core-optional |
+| `settings.difficulty`, `.volcano`, `.seasons`, `.map` | Difficulty options (`needConsumption` option id), eruption cycle, Nile season assumptions, map (see Maps). Absent difficulty means the reader's default; writers state the options they compute with | core-optional |
 | `fleet.effects`, `fleet.ships` | Effects on all ships that a plan cannot derive; ship configurations | core-optional |
-| `effects.global` | Effect GUID -> scale, empire-wide (Vervactor's Plough and other wonder effects) | core-optional |
+| `effects.global` | Effect GUID -> scale, empire-wide. It does not repeat the effects of discoveries listed in `research` (see Effects and discoveries) | core-optional |
 | `effects.bySession` | Session GUID -> effect GUID -> scale (Nile flood, obsidian gathering, volcano effects) | core-optional |
 | `research.researched`, `.counts`, `.queue`, `.knowledgePerMinute` | Researched discoveries, repeat counts per GUID, planned order, research speed | core-optional |
 | `research.basis` | `"researched"` (what the player has done) or `"applied"` (what the calculator applies, R44); absent means researched; other values are kept | core-optional |
 | `dominantPatron` | Empire-wide dominant patron GUID | core-optional |
 | `trade.routes[]` | Route configuration (see Trade) | core-optional |
 | `trade.imports[]` | Derived good flow (see Trade) | core-optional |
-| `trade.governorHarbours[]` | Governor harbour: `governor`, `region`, `position`, `goods[]` `{product, rate}`, `stockLimits` | core-optional |
+| `trade.governorHarbours[]` | Governor harbour: `governor`, `region` (region asset GUID, Latium 3225), `session` (session GUID), `position`, `goods[]` `{product, rate}`, `stockLimits` | core-optional |
 | `trade.visits[]` | Recorded visits: `route`, `island`, `trader`, `time`, `clock`, `shipType`, `goods` (product -> net amount, zero nets absent) | core-optional, informational |
 | `history[]` | Series: `island`, `product`, `kind` (storage, production, consumption; open), `clock` (game or wall), `unit`, `start` + `step` + `values[]`, or `points[]` of `{t, v}` | core-optional, informational |
 | `live` | Latest values: `clock`, `timestamp`, `unit`, `islands` (island id -> product GUID -> `generation`, `consumption`, `delta`, `idealGeneration`, `idealConsumption`, `buildings`, `productivity`, `storage`) | core-optional, informational |
@@ -82,26 +81,44 @@ key makes older files invalid.
 | `population` | Population level GUID -> resident count (informational) | core-optional |
 | `disabledNeeds` | Population level GUID -> list of disabled need GUIDs; an object (empty when none) for every writer that models needs; unlisted needs are on (R43) | core-optional |
 | `needNotes` | Level GUID -> need GUID -> text | core-optional |
-| `products` | Product GUID -> `{producer: factory GUID or "none", notes}` | core-optional |
+| `products` | Product GUID -> `{producer: factory GUID or "none", notes}`. A writer states `producer` when its choice differs from the fallback: without it the producer is the factory type with the most buildings of the good on the island (lower GUID on a tie), and the reader's default when none is built | core-optional |
 | `factories` | Factory GUID -> `items[]` `{item, boosted}` (off = not listed), `effects[]` (per-target effects switched on), `aqueduct`, `modules` (module GUID -> boolean, type level), `manualProductivity` | core-optional |
 | `itemHolders[]`, `itemStorage[]` | See Item locations | core-optional |
-| `moduleAttachments[]` | `{building, instance, module, moduleInstance}`: owner building GUID, owner object id, module GUID, module object id (R55) | core-optional |
+| `moduleAttachments[]` | `{building, instance, module, moduleInstance}`: owner building GUID, owner object id, module GUID, module object id (R55). Object ids are integers or strings | core-optional |
 | `effects` | Island effect GUID -> scale | core-optional |
 | `appliedEffects[]` | Range effects per building type `{type, effect, source, share, applied, method, scale}` (R26) | core-optional |
 | `rangeBuffs` | Building type GUID -> range bonus in percent | core-optional |
 | `residenceItems[]`, `islandItems[]` | `{item, boosted}` lists | core-optional |
 | `villaCoverage` | Percent coverage: `default?`, `byLevel?` (level GUID -> percent), `byResidence?` (residence building GUID -> percent) | core-optional |
-| `residenceEffects` | `byLevel?` and `byResidence?`: level or residence building GUID -> effect GUID -> percent; no defined default, unlisted effects are not in range | core-optional |
-| `publicCoverages` | `default?` percent; `byLevel?` and `byResidence?`: level or residence building GUID -> public building GUID -> percent | core-optional |
+| `residenceEffects` | Population level GUID -> effect GUID -> percent of the level's residences in range; unlisted effects are not in range | core-optional |
+| `publicCoverages` | Population level GUID -> public building GUID -> percent of the level's residences in range | core-optional |
+| `publicCoverage` | Percent of residences in range of a public building that `publicCoverages` does not list | core-optional |
 | `notes` | Residence building GUID -> text | core-optional |
 | `harbour` | `{warehouse, tradingSpots, item}` | core-optional |
-| `position` | Slot on the map template, or file element and coordinates | core-optional |
+| `position` | The island's place on its map (see Maps) | core-optional |
 | `materials`, `romanization`, `wonders`, `extraDemand` | Planner-side island inputs | core-optional |
-| `minimumStock` | Product GUID -> minimum stock level, an island attribute shared by all routes (R34) | core-optional |
+| `minimumStock` | Product GUID -> minimum stock level in tons, an island attribute per good shared by all routes (R34); semantics below | core-optional |
 | `layout` | Reserved for building positions, rotations, roads and fields (R31) | reserved |
 | `ext.<generator>` | Private island data | extension |
 
-All coverage values are 0 to 100. Lookup order is `byResidence`, `byLevel`, then `default` where defined.
+All coverage values are 0 to 100. `villaCoverage` is looked up in the order `byResidence`, `byLevel`, `default`.
+
+## Effects and discoveries
+
+- **Scale.** An effect's scale multiplies its buff values: 0 is off, 1 applies them once, n applies them n times or
+  stands for level n. Coverage is not part of the scale; it has its own keys. A reader that models an effect only as
+  on or off treats a scale above 0 as on and reports a value other than 1.
+- **Discoveries.** `effects.global` does not repeat the effects of a discovery listed in `research.researched` (repeat
+  count in `research.counts`), whatever `research.basis` says. A reader derives those scales from `research` and ignores
+  a repeated entry. A writer whose value for such an effect differs from the one `research` implies leaves the discovery
+  out of `researched` and states its effects.
+- **Wonders.** A writer states the wonder effects in `effects.global` when the devotion to their patron, summed over
+  all islands, reaches the threshold of 4000. A reader may derive them from devotion and reports a mismatch.
+- **Area effects.** A writer that lists an area effect in `factories[f].effects` also states the effect that grants it
+  in `islands[].effects`. A reader may drop a factory effect without its granting effect and reports it.
+
+**`minimumStock` semantics.** The level limits only what a route loads at that island. The island's own consumers and production buildings ignore it and use the stock down to zero. A route loads a good at the island only as long as storage stays at or above the level; a stop that only unloads the good is not limited by its own island's level. The stock above a level is one pool shared by all routes that load the good there, so a route that finds the pool already taken by another route loads, and therefore unloads at its destinations, less than configured. At a relay stop that unloads and loads the same good the effect shows in the net visit amount: with a level of 50 t, 40 t in storage, an unload slot of 100 t and a load slot of 100 t, the ship unloads 100 t, loads 90 t (storage 140 t down to 50 t) and the visit records a net of +10 t. After such a visit storage equals the level; the level becomes a supply risk only when consumption before the next visit exceeds it. A level is stored once per island and good and is never a property of a route station. Consumers must not read a recorded net visit amount as the configured unload amount.
+
 Each history series requires `clock`, `unit`, and either `start`, `step`, `values` or timestamped `points`.
 A savegame writer may omit a `kind: storage` history series when every recorded value is zero. This is lossy: an
 omitted series remains unknown under the general absence rule; readers must not infer historical zero from its absence.
@@ -115,7 +132,7 @@ item-instance uniqueness are semantic checks outside JSON Schema. Duplicate item
 reader recovery preserves the records and reports the defect, as specified in `conversion-rules.md`.
 Schema validation proves structure, not consumer behavior. The fixture runner checks validity and manifest coverage;
 the pytest suite also checks rename/deletion pairs. Consumer suites must check passthrough, conversion and derived
-results. Trade derivation expectations remain candidates until LD9 is settled.
+results. Trade derivation fixtures show the results of the source-to-sink derivation.
 
 ## Area key layout
 
@@ -125,6 +142,23 @@ results. Trade derivation expectations remain candidates until LD9 is settled.
 the bits from 13 up. Example: area index 1, island id 5, Latium: `8192 + 320 + 1 = 8513`. A reader compares games by the
 triple `{sessionGuid, islandId, areaIndex}`; `areaKey` is derived and redundant. A region code other than 1, 3 and 4 is valid
 (later game versions).
+
+## Maps
+
+The savegame, the game's assets and its map template files are the sources of map data. Every key is optional.
+
+| Key | Meaning | Source |
+|---|---|---|
+| `islands[].position.mapFile` | Map template file of the island's session | savegame; `TemplateFilename` of a `MapTemplate` asset |
+| `islands[].position.mapAsset` | GUID of that `MapTemplate` asset (35677 campaign Latium, 38598 campaign Albion) | assets |
+| `islands[].position.element` | 1-based index of the island in the template's element list | savegame |
+| `islands[].position.x`, `.z` | Coordinates of the element | savegame, template file |
+| `islands[].position.slot` | Planner slot key. A fixed island is named after its file (`player_01`, `large_01`, `Cinis`), a random slot is numbered in template order (`#0`, `#1`) | template file |
+| `settings.map.template` | Planner map name: `Campaign`, `Archipelago`, `Atoll`, `Corners`, `IslandChains`, `Rift`; other values are kept | planner |
+| `settings.map.size` | `Small`, `Medium`, `Large`; no meaning for `Campaign` | planner |
+| `settings.map.expansions` | Expansions of the map, for example `dlc01` | planner |
+
+A writer states what it knows. A reader that knows both the game keys and a planner name takes the game keys.
 
 ## Coordinate system
 
@@ -136,7 +170,8 @@ rotation means 0. A writer states a position only when it knows it.
 An item record is `{item: GUID, instance?, slot?, count?, boosted?, boostConditionMet?, mythicEffect?: effect GUID, ext?}`,
 each field only when the writer knows it. A record without `instance` stands for `count` (default 1) items of that GUID.
 The place of a record is its location in the file; an instance appears in exactly one place and its id is unique in the
-file. The same item GUID may appear in any number of records. Fields of the save that no key names (`EffectID`, `QuestID`)
+file. An `instance` is an integer or a string, because game ids can exceed 2^53; the same holds for the `instance`
+of a holder. The same item GUID may appear in any number of records. Fields of the save that no key names (`EffectID`, `QuestID`)
 go to the record's `ext.<generator>`.
 
 | Place in the save | Key |
@@ -158,16 +193,20 @@ Items of other participants, trader offers and quest rewards are not the player'
 
 ## Trade
 
-`trade.routes[]`: `id`, `name`, `manual`, `stations[]` in circuit order (the file order is the order), `ships[]`
+`trade.routes[]`: `id`, `name`, `manual` (true when the savegame's route entry carries `ManuallySaved`), `stations[]` in circuit order (the file order is the order), `ships[]`
 `{type, slots, count, modules}`. A station has `island` (absent on a non-player area), `slots[]`
 `{product, mode: load|unload, slot, amount}` (a stop that does both has slots of both modes; `amount` is a stored
 quantity, never assumed to be a full slot) and `ext`.
 
 `trade.imports[]`: `{island, product, amount?, basis?, suppliers[]}`. `basis` is planned, measured or entered. A supplier is
-`{island}` or `{governor}` with `share?`, `amount?` (a minimum the user entered, t/min) and `default?` (the residual
-supplier of R54). When `routes`, `imports` and `visits` disagree, `imports` is the plan input; `routes` is configuration
+`{island}` or `{governor}` with `share?`, `amount?` (a minimum the user entered, t/min), `maximum?` (the most the
+supplier ships, t/min), `mode?` (`surplus`: the supplier gives up to what it produces beyond its other uses and
+carries no minimum; other values are kept) and `default?` (the residual supplier of R54, island or governor). When `routes`, `imports` and `visits` disagree, `imports` is the plan input; `routes` is configuration
 and a reader may derive imports from it only when `imports` is absent; `visits` never override either (R49). A writer that
 writes `routes` also writes `imports` for every flow it derives.
+
+The order of `suppliers[]` is the order of supply where the writer knows one. It is information: the residual supplier
+follows R54, and a reader may ignore the order.
 
 ### Residual supplier (R54)
 
@@ -176,36 +215,52 @@ one `share`, the island supplier with the largest share (ties: lexically smalles
 More than one flagged default is ambiguous: the reader reports it and keeps the source data. Other suppliers are ordinary
 routes with their entered `amount` (zero when none was entered).
 
-### Candidate trade derivation (R37, R51; release gate LD9)
+### Governor harbours
 
-The following candidate describes the synthetic trade fixtures. It is not a settled reference derivation:
-R32/R37 call for visit-frequency weights, while this candidate substitutes ship counts and prefers matching slot indices.
-LD9 must settle multi-source and relay attribution, the missing-history fallback and accuracy before a release tag.
-The calculator and planner consume `imports` and do not implement this derivation in version 1.
-The result is an estimate
-(`basis: "planned"`); roles are reliable, shares are not. Readers that model imports take the supplier set from the
-topology and compute amounts from their own demand and local supply (demand minus the output of fully utilized local
-production); they never take an amount from a share.
+A governor may have several `governorHarbours[]` entries, one per island, each with its `gameIsland` reference and
+rates. A supplier `{governor}` names the governor, whose rate for a good is the sum over its entries.
 
-1. A route without ships (`ships` empty or all counts 0) moves no goods and gets no entry.
-2. Per product, a station is a source when it has a load slot of the product and no unload slot of it on the route; a
-   station with an unload slot of the product is a sink. A station that loads and unloads the same product is a relay:
-   it is a sink and never a supplier (relay stops pass nothing on). When the recorded visits of a relay name no net amount of the product
-   (zero nets are absent), the relay is a pure relay and gets no entry. A station without island id (non-player area) is dropped
+### Trade derivation (R37, R51)
+
+How suppliers follow from route data is the writer's choice; readers take `imports` as given. A derived result is an
+estimate (`basis` planned or measured). Readers that model imports take the supplier set from the entry and compute
+amounts from their own demand and local supply (demand minus the output of fully utilized local production); they
+never take an amount from a share.
+
+Every derivation follows two rules: a route without ships (`ships` empty or all counts 0) moves no goods and gets no
+entry, and the suppliers one route gives for one good contain no cycle.
+
+Two derivations are in use.
+
+**Hop chain.** A stop that loads and unloads a good is a hop: it keeps what it needs above its minimum stock and
+passes the rest on, so it supplies the stops after it. A hop whose recorded visits show that it gives more than it
+gets is a source. Walking the circuit once, starting at the first source in file order, hops pass goods
+forward only: a supplier entry from a hop to a stop that comes earlier in this walk is not written. A good with hops
+and no source has no flow.
+
+**Source to sink.** Hops supply nothing:
+
+1. Per product, a station is a source when it has a load slot of the product and no unload slot of it on the route; a
+   station with an unload slot of the product is a sink. A station that loads and unloads the same product is a hop:
+   here it is a sink and never a supplier. When the recorded visits of a hop name no net amount of the product
+   (zero nets are absent), the hop gets no entry. A station without island id (non-player area) is dropped
    as sink and as source; a route with only such stations has no flow.
-3. Every unload slot is served by the nearest preceding source in circuit order, wrapping around the circuit. A source that
-   loads the same slot index is preferred over one that does not. With no source for the product, the slot is unserved and no entry exists.
-   A sink visited twice in one lap is evaluated per visit; several loaders feeding one unload slot are approximated by this nearest-preceding attribution.
-4. The weight of a (sink, supplier) pair is the sum of the unload slot amounts it serves, multiplied by the ship count of
+2. Every unload slot of a sink is served by every source of the product on the route, except a source on the sink's own
+   island. The sources that load the same slot index serve the slot; when none does, all sources of the product serve it.
+   A source visited at several stops is one supplier. With no source for the product, the slot is unserved and no entry exists.
+   A sink visited twice in one lap is evaluated per visit. The order in which a ship fills its slots after an unload is not
+   in the file and does not enter the derivation.
+3. The weight of a (sink, supplier) pair is the sum, over the unload slots it serves, of the slot amount divided by the
+   number of sources serving that slot, multiplied by the ship count of
    the route (the stand-in for visits per time, which the file does not carry). Across all routes and visits that serve the
    same island and product, the share of a supplier is its weight divided by the sum of weights. One entry per island and product.
-5. Roles that cannot be read from slot modes (every stop of a route both loads and unloads a good) come from the signs of the
+4. Roles that cannot be read from slot modes (every stop of a route both loads and unloads a good) come from the signs of the
    recorded net amounts: a station with a positive net of the product is a sink, a station with a negative net is a source.
 Tool-specific supplier mappings are in [conversion-rules.md](conversion-rules.md). Measured errors and their
-workload belong to [the trade analysis](../docs/analysis/derived-trade-flow-accuracy/analysis.md); they do not validate
-this candidate.
+workload belong to [the trade analysis](../docs/analysis/derived-trade-flow-accuracy/analysis.md); they measure
+neither derivation.
 
-The draft cases of R35 are `fixtures/valid/trade-*.json`; each holds routes and candidate `trade.imports` outputs, pending LD9:
+The cases of R35 are `fixtures/valid/trade-*.json`; each holds routes and source-to-sink `trade.imports` outputs:
 point to point, distribution circuit with relays (AE13), relay net zero, manual one-slot route, distribution across
 sessions, multi-source collection, non-player station, same sink twice, loaded never unloaded, bidirectional circuit,
 shared supply, no ships.

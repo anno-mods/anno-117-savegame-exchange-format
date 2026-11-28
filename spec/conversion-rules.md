@@ -5,12 +5,12 @@ The tools model some discoveries and settings differently. Each rule below says 
 
 | Case | Calculator | Planner | Rule |
 |---|---|---|---|
-| Plain discoveries (15 with production effects) | global effect scale 0 or 1 | discovery in the tech list | import: a scale above 0 puts the discovery in `research.researched`; export: a researched discovery writes scale 1 for each of its effects |
-| Repeatable discovery (Beneath Bedrock, 37870) | scale equals the repeat count | discovery plus repeat count | `research.counts[guid]` equals scale; scale 0 when not researched |
+| Plain discoveries (15 with production effects) | global effect scale 0 or 1 | discovery in the tech list | exchanged in `research.researched` only; `effects.global` does not repeat the effects |
+| Repeatable discovery (Beneath Bedrock, 37870) | scale equals the repeat count | discovery plus repeat count | exchanged in `research.researched` and `research.counts`; the scale equals the count |
 | Volcanic soil level and unlocks (Obsidian Gathering 145095, Obsidian Mining 148043, Fertile Soil 145099) | the same scale on each unlocked effect, in the Latium and the Meta session | one level and a list of unlocked effects | level is the largest scale; unlocked effects are those above 0; differing values are reported; export writes the level to each unlocked effect and 0 to the others, in both sessions; eruption phases and durations stay in `settings.volcano` |
 | Volcano settings and volcano effects disagree (CD7) | reads and applies the effects in `effects.bySession` | reads `settings.volcano` | each reader uses its own model: the calculator applies the effects, the planner applies `settings.volcano`; neither overwrites the other's block; the reader reports the disagreement and preserves both |
 | Nile flood harvest effect (155616) | scale 1 in the Aegyptus session, effect values adjusted to the season average | seasons enabled, phase, unlocks | a scale above 0 enables seasons in average mode; export writes 1 when seasons are enabled in average mode; a planner phase setting (one season only) has no calculator value and is reported; the unlocks stay in `settings.seasons` |
-| Wonder effects derived from devotion (Vervactor's Plough 43620, Arboreal Rhizome, other patron wonders) | global effect 1 | derived from the sum of the patron's devotion over all islands reaching the threshold (4000) | exchanged as specific effects in `effects.global`; the planner derives them from the summed devotion and ignores the stored value; the calculator value is informational; a disagreement goes into the report |
+| Wonder effects derived from devotion (Vervactor's Plough 43620, Arboreal Rhizome, other patron wonders) | reads the effect in `effects.global` | derives it from the summed devotion | writers state the effect when the summed devotion reaches 4000; a reader may derive it and reports a mismatch |
 | Area buffs (four fertility grants of discoveries: Mackerel Hauling, Vino Veritas, Blood of Terra, Ulex & Agogae) | a 0 or 1 scale `<buff GUID>.scaling` with no control in the interface | fertility derived from the discovery | derived from `research`; the stored area-buff scale is ignored and kept verbatim in `ext.calculator`; whether an island has a fertility belongs to `fertilities` |
 | Fertility effects of other effects (Open Sesame, Mature Trees) | ordinary effect scale | none or derived | specific effects in `effects.global` |
 | Patron local effects | island effect scales recomputed from patron and devotion | patron and devotion | only patron and devotion are exchanged, as entered and without rounding |
@@ -21,7 +21,7 @@ The tools model some discoveries and settings differently. Each rule below says 
 | Discoveries without a calculator counterpart | none | in the tech list | `research` only, preserved by the calculator |
 | "All Islands" aggregate (Meta session) | its own store | none | stays in `ext.calculator`; never imported as an island |
 | `research.basis` (R44) | the calculator's Plan and Master view modes set global effects on; Master also sets volcano effects to level 5 and Nile flood on, so its scales are partly an all-on default; it writes `"applied"` in every view mode | writes `"researched"` | a reader treats `"applied"` values as settings and not as researched state; the savegame writer and the planner write `"researched"`; absent means researched |
-| Specific effect and `research` entry for the same discovery (R39) | uses the specific effect | uses the specific effect | the specific effect (`effects.global` or `effects.bySession`) wins |
+| Specific effect and `research` entry for the same discovery (R39) | derives from `research` | derives from `research` | `research` wins in `effects.global`; a repeated entry is ignored. Volcano scales in `effects.bySession` carry the level and win |
 | DLC switched on later | needs of a DLC that is off are kept; a stored "0" applies when it is switched on | n/a | a need not in `disabledNeeds` is on, including needs of a DLC newly switched on (R43, AE22) |
 | Per-level and per-building residences (R24) | per building | per population level | both present: per-building wins and the difference is reported; per-level only: a reader that models per-building counts maps it to the level's residence building |
 
@@ -60,14 +60,19 @@ The calculator maps an island residual to its default route, with the supplier's
 last with `-1` (everything). No entered amount is calculated from a share. Without a residual, the planner sends the
 remainder to trade and the calculator leaves its product default supplier unchanged.
 
-A governor can be residual only through `default: true`. The planner uses `-1` on its governor key; the calculator
-preserves governor suppliers without applying them or changing its default supplier, and reports that limitation.
+A governor can be residual only through `default: true`. The planner uses `-1` on its governor key. The calculator
+applies a governor `amount` as additional supply on the receiving island, writes no route for it and leaves its default
+supplier as it is. It preserves `maximum` and `mode` without applying them.
 Calculator default-route cycles are reported and preserved. Fixed minima can exceed demand in the calculator;
 the planner caps deliveries at demand and reports the difference while preserving the entered amounts.
 
 The calculator can combine fully utilized local production with imports for the remaining demand, respecting an
-explicit `fullyUtilize: false`. The planner cannot combine local production and `supplied_by` for one product;
-it reports the limitation and preserves the source data. Neither limitation changes the file's supplier topology.
+explicit `fullyUtilize: false`. The planner fixes built local producers at their built count and lets the suppliers
+bring the rest.
+
+The planner applies two rules to files of other writers only: it keeps one producer type per good (R52), and it
+fixes built local producers next to deliveries. It reads files with `generator.name` `anno117-planner` as they are,
+so that its own round trip is exact. Neither tool changes the file's supplier topology.
 
 ## Island identity and edits (R14, R15)
 

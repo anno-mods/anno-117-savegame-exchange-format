@@ -322,7 +322,7 @@
       "class": "schema",
       "reason": "Residence effects require an effect GUID to percentage map per level.",
       "expect": {
-        "path": "/islands/0/residenceEffects/byLevel/1499",
+        "path": "/islands/0/residenceEffects/1499",
         "keyword": "type"
       }
     },

@@ -41,10 +41,18 @@
           "uniqueItems": true,
           "description": "Owned DLC numbers: 1 Prophecies of Ash (67902), 2 The Hippodrome (67903), 3 Dawn of the Delta (67904). A number not in this list is kept (R19, R38). Absent states nothing about ownership."
         },
-        "difficulty": { "type": "object", "description": "Difficulty options; the calculator's need consumption option id is difficulty.needConsumption." },
+        "difficulty": { "type": "object", "description": "Difficulty option ids (needConsumption). Absent means the reader's default." },
         "volcano": { "type": "object", "description": "Eruption cycle: phases and durations." },
         "seasons": { "type": "object", "description": "Nile season assumptions: enabled, mode, phase, unlocks." },
-        "map": { "type": "object", "description": "Map template or file, size, expansions (R41)." }
+        "map": {
+          "type": "object",
+          "description": "Planner map names, all optional; see spec/format.md, Maps (R41).",
+          "properties": {
+            "template": { "type": "string" },
+            "size": { "type": "string" },
+            "expansions": { "type": "array", "items": { "type": "string" } }
+          }
+        }
       }
     },
     "fleet": {
@@ -150,7 +158,7 @@
       "required": ["item"],
       "properties": {
         "item": { "type": "integer" },
-        "instance": { "type": "integer", "description": "The game's item instance id; unique in the file (checked outside the schema)." },
+        "instance": { "type": ["integer", "string"], "description": "The game's item instance id; unique in the file (checked outside the schema)." },
         "slot": { "type": "integer", "minimum": 0 },
         "count": { "type": "integer", "minimum": 1 },
         "boosted": { "type": "boolean" },
@@ -164,7 +172,7 @@
       "properties": {
         "kind": { "type": "string", "description": "building or ship; absent means building." },
         "guid": { "type": "integer", "description": "Building GUID, or ship type GUID when kind is ship." },
-        "instance": { "type": "integer", "description": "Object id of the building or ship." },
+        "instance": { "type": ["integer", "string"], "description": "Object id of the building or ship." },
         "position": { "$ref": "#/$defs/position" },
         "rotation": { "type": "number", "description": "Radians; absent means 0." },
         "enabledSockets": { "type": "integer", "minimum": 0 },
@@ -182,6 +190,16 @@
         "fullyUtilize": { "type": "boolean" }
       }
     },
+    "gameIsland": {
+      "type": "object",
+      "properties": {
+        "sessionGuid": { "type": "integer" },
+        "islandId": { "type": "integer", "minimum": 0 },
+        "areaIndex": { "type": "integer", "minimum": 0 },
+        "areaKey": { "type": "integer", "minimum": 0, "description": "(areaIndex << 13) | (islandId << 6) | regionCode." },
+        "name": { "type": "string" }
+      }
+    },
     "island": {
       "type": "object",
       "required": ["id"],
@@ -189,16 +207,7 @@
         "id": { "type": "string", "minLength": 1, "description": "Opaque, unique in the file." },
         "name": { "type": "string" },
         "session": { "type": "integer", "description": "Region/session GUID. Any value is valid (R19)." },
-        "gameIsland": {
-          "type": "object",
-          "properties": {
-            "sessionGuid": { "type": "integer" },
-            "islandId": { "type": "integer", "minimum": 0 },
-            "areaIndex": { "type": "integer", "minimum": 0 },
-            "areaKey": { "type": "integer", "minimum": 0, "description": "(areaIndex << 13) | (islandId << 6) | regionCode." },
-            "name": { "type": "string" }
-          }
-        },
+        "gameIsland": { "$ref": "#/$defs/gameIsland" },
         "islandFile": { "type": "string" },
         "islandSize": { "type": "string" },
         "fertilities": { "$ref": "#/$defs/guidBooleanMap" },
@@ -269,9 +278,9 @@
             "required": ["building", "instance", "module", "moduleInstance"],
             "properties": {
               "building": { "type": "integer" },
-              "instance": { "type": "integer" },
+              "instance": { "type": ["integer", "string"] },
               "module": { "type": "integer" },
-              "moduleInstance": { "type": "integer" }
+              "moduleInstance": { "type": ["integer", "string"] }
             }
           }
         },
@@ -301,8 +310,9 @@
           }
         },
         "villaCoverage": { "$ref": "#/$defs/coverage" },
-        "residenceEffects": { "$ref": "#/$defs/residenceEffects" },
-        "publicCoverages": { "$ref": "#/$defs/publicCoverages" },
+        "residenceEffects": { "$ref": "#/$defs/nestedCoverage", "description": "Level -> effect -> percent." },
+        "publicCoverages": { "$ref": "#/$defs/nestedCoverage", "description": "Level -> public building -> percent." },
+        "publicCoverage": { "type": "number", "minimum": 0, "maximum": 100, "description": "Share for public buildings publicCoverages does not list." },
         "notes": {
           "type": "object",
           "propertyNames": { "pattern": "^[0-9]+$" },
@@ -316,7 +326,19 @@
             "item": { "type": "object", "properties": { "item": { "type": "integer" }, "boosted": { "type": "boolean" } } }
           }
         },
-        "position": { "type": "object", "description": "Slot on the template, or file element and coordinates (R41)." },
+        "position": {
+          "type": "object",
+          "description": "Place on the map, all optional; see spec/format.md, Maps (R41).",
+          "properties": {
+            "mapFile": { "type": "string" },
+            "mapAsset": { "$ref": "#/$defs/guid" },
+            "element": { "type": "integer", "minimum": 1 },
+            "x": { "type": "number" },
+            "z": { "type": "number" },
+            "height": { "type": "number" },
+            "slot": { "type": "string" }
+          }
+        },
         "islandItems": {
           "type": "array",
           "items": {
@@ -352,28 +374,13 @@
       "propertyNames": { "pattern": "^[0-9]+$" },
       "additionalProperties": { "$ref": "#/$defs/percentageMap" }
     },
-    "residenceEffects": {
-      "type": "object",
-      "properties": {
-        "byLevel": { "$ref": "#/$defs/nestedCoverage" },
-        "byResidence": { "$ref": "#/$defs/nestedCoverage" }
-      }
-    },
-    "publicCoverages": {
-      "type": "object",
-      "properties": {
-        "default": { "type": "number", "minimum": 0, "maximum": 100 },
-        "byLevel": { "$ref": "#/$defs/nestedCoverage" },
-        "byResidence": { "$ref": "#/$defs/nestedCoverage" }
-      }
-    },
     "route": {
       "type": "object",
       "required": ["id"],
       "properties": {
         "id": { "type": ["string", "integer"] },
         "name": { "type": "string" },
-        "manual": { "type": "boolean", "description": "Manually saved route." },
+        "manual": { "type": "boolean", "description": "The savegame route entry carries ManuallySaved." },
         "stations": {
           "type": "array",
           "description": "In circuit order; the file order is the order.",
@@ -430,6 +437,8 @@
               "governor": { "type": "integer" },
               "share": { "type": "number", "minimum": 0, "maximum": 1 },
               "amount": { "type": "number", "minimum": 0, "description": "Minimum entered by the user, t/min." },
+              "maximum": { "type": "number", "minimum": 0, "description": "The most the supplier ships, t/min." },
+              "mode": { "type": "string", "description": "surplus: up to what the supplier produces beyond its other uses; other values are kept." },
               "default": { "type": "boolean", "description": "The residual supplier (R54)." }
             }
           }
@@ -441,7 +450,9 @@
       "type": "object",
       "properties": {
         "governor": { "type": "integer" },
-        "region": { "type": "integer" },
+        "region": { "type": "integer", "description": "Region asset GUID." },
+        "session": { "type": "integer", "description": "Session GUID." },
+        "gameIsland": { "$ref": "#/$defs/gameIsland" },
         "position": { "$ref": "#/$defs/position" },
         "goods": {
           "type": "array",

@@ -17,26 +17,11 @@
         }
       },
       "residenceEffects": {
-        "byLevel": {
-          "1499": 50
-        },
-        "byResidence": {
-          "3174": {
-            "999101": 75
-          }
-        }
+        "1499": 50
       },
       "publicCoverages": {
-        "default": 100,
-        "byLevel": {
-          "1499": {
-            "999102": 50
-          }
-        },
-        "byResidence": {
-          "3174": {
-            "999102": 0
-          }
+        "1499": {
+          "999102": 50
         }
       },
       "harbour": {
@@ -46,7 +31,8 @@
           "item": 999104,
           "boosted": false
         }
-      }
+      },
+      "publicCoverage": 100
     }
   ]
 }
