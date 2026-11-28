@@ -149,16 +149,58 @@ The savegame, the game's assets and its map template files are the sources of ma
 
 | Key | Meaning | Source |
 |---|---|---|
-| `islands[].position.mapFile` | Map template file of the island's session | savegame; `TemplateFilename` of a `MapTemplate` asset |
+| `islands[].position.mapFile` | Map template file of the island's session | savegame (`GameSessionManager/MapTemplate`, `Filename`); `TemplateFilename` or `EnlargedTemplateFilename` of a `MapTemplate` asset |
 | `islands[].position.mapAsset` | GUID of that `MapTemplate` asset (35677 campaign Latium, 38598 campaign Albion) | assets |
 | `islands[].position.element` | 1-based index of the island in the template's element list | savegame |
 | `islands[].position.x`, `.z` | Coordinates of the element | savegame, template file |
-| `islands[].position.slot` | Planner slot key. A fixed island is named after its file (`player_01`, `large_01`, `Cinis`), a random slot is numbered in template order (`#0`, `#1`) | template file |
-| `settings.map.template` | Planner map name: `Campaign`, `Archipelago`, `Atoll`, `Corners`, `IslandChains`, `Rift`; other values are kept | planner |
-| `settings.map.size` | `Small`, `Medium`, `Large`; no meaning for `Campaign` | planner |
-| `settings.map.expansions` | Expansions of the map, for example `dlc01` | planner |
+| `islands[].position.slot` | Planner slot key (see Slot keys) | template file, Anno 117 Seed Finder |
+| `settings.map.template` | Planner map name (see Map names); other values are kept | planner, after the game's map types |
+| `settings.map.size` | `Small`, `Medium` or `Large`; no meaning for `Campaign`. The asset key `IslandSize` takes the same values | planner |
+| `settings.map.expansions` | Expansions of the map. `dlc01` is Prophecies of Ash (DLC 67902), which enlarges the Latium map and adds the continental island Cinis | planner; asset keys `EnlargeDLC`, `EnlargedTemplateFilename` |
 
-A writer states what it knows. A reader that knows both the game keys and a planner name takes the game keys.
+A writer states what it knows. A reader that knows both the game keys and a planner name takes the game keys. A reader
+compares map files by their file name without extension.
+
+### Template files
+
+The `MapTemplate` assets name the template files:
+
+| Maps | Files |
+|---|---|
+| Campaign Latium, Albion | `data/base/provinces/{roman,celtic}/templates/campaign/...` |
+| Campaign Latium with Prophecies of Ash | `data/dlc01/provinces/roman/templates/campaign/roman_province_campaign_01_dlc01expanded/...` |
+| Sandbox Latium, Albion (one per map type and difficulty) | `data/base/provinces/{roman,celtic}/templates/pool/...`, with Prophecies of Ash `data/dlc01/provinces/roman/templates/pool/..._dlc01expanded/...` |
+| Aegyptus | `data/dlc03/provinces/egypt/templates/pool/egypt_province_default_01/...` |
+
+### Map names
+
+| `settings.map.template` | Map type asset (`MapTemplateType`) |
+|---|---|
+| `Archipelago` | 43182 (`MapType Default`) |
+| `Atoll` | 43183 (`MapType Donut`) |
+| `Rift` | 43184 |
+| `Corners` | 89065 |
+| `IslandChains` | 90702 (`MapType Chain`) |
+| `Campaign` | none: the planner's name for a `MapTemplate` asset with the `Campaign` flag (these have type 43182) |
+
+### Slot keys
+
+| Case | Key |
+|---|---|
+| Fixed campaign island | Its island file name without the prefix `roman_island_` or `celtic_island_` and without `campaign_`: `roman_island_large_01` is `large_01`, `celtic_island_campaign_player_02` is `player_02` |
+| Continental island (Prophecies of Ash) | `Cinis` |
+| Random campaign slot | `#0`, `#1`, ... in template order, counted over the islands a player can settle that have no fixed file. The enlarged Latium map appends slots, so the numbers agree with the base map |
+| Aegyptus | The part of the island file name after `valley_`, for example `large_01` |
+| Sandbox Latium and Albion | The slot index of the Anno 117 Seed Finder map profile as a string (`0`, `1`, ...) |
+
+Reliability when derived from a savegame: fixed campaign islands, Aegyptus islands and Cinis follow from the island file
+name. A random campaign island is matched to the nearest slot within 160 map units (planner 1.5.0; measured distances
+reach 92). A sandbox save records the pool template file (for example
+`.../pool/roman_province_corners_01_easy/roman_province_corners_01_easy.a7tinfo`), whose asset gives map type and
+`IslandSize`. In one sandbox save (`Corners`, `Large`) the nearest slot of the Seed Finder profile is distinct for all
+16 settled islands of Latium and of Albion, with a median distance of 45 and 29 map units and a maximum of 124 and 138,
+measured from the element position plus half the island size (small 96, medium 128, large 160, extra large 192). Planner
+1.5.0 derives no slot for sandbox maps of Latium and Albion.
 
 ## Coordinate system
 
