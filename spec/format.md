@@ -130,6 +130,9 @@ keeps `storage: 0` when zero is the known latest value.
 `fixtures/MANIFEST.json` distinguishes envelope rejection, schema errors and semantic defects. Island-id and
 item-instance uniqueness are semantic checks outside JSON Schema. Duplicate item instances are writer defects;
 reader recovery preserves the records and reports the defect, as specified in `conversion-rules.md`.
+Two kinds of reader conform. A strict reader rejects every invalid fixture in the class the manifest names. A tolerant
+reader checks the format semantically and may accept an invalid fixture whose manifest entry states
+`"tolerantReader": "accept"`; it rejects the others. The mark does not make a file valid: writers conform to the schema.
 Schema validation proves structure, not consumer behavior. The fixture runner checks validity and manifest coverage;
 the pytest suite also checks rename/deletion pairs. Consumer suites must check passthrough, conversion and derived
 results. Trade derivation fixtures show the results of the source-to-sink derivation.
@@ -243,7 +246,9 @@ stored quantity, never assumed to be a full slot; `ghost` true marks ghost cargo
 `trade.imports[]`: `{island, product, amount?, basis?, suppliers[]}`. `basis` is planned, measured or entered. A supplier is
 `{island}` or `{governor}` with `share?`, `amount?` (a minimum the user entered, t/min), `maximum?` (the most the
 supplier ships, t/min), `mode?` (`surplus`: the supplier gives up to what it produces beyond its other uses and
-carries no minimum; other values are kept) and `default?` (the residual supplier of R54, island or governor). When `routes`, `imports` and `visits` disagree, `imports` is the plan input; `routes` is configuration
+carries no minimum; other values are kept) and `default?` (the residual supplier of R54, island or governor). A writer
+never states a quantity it computed as `amount`: a capped supplier carries `maximum`, and `amount` only for a minimum
+the user entered. When `routes`, `imports` and `visits` disagree, `imports` is the plan input; `routes` is configuration
 and a reader may derive imports from it only when `imports` is absent; `visits` never override either (R49). A writer that
 writes `routes` also writes `imports` for every flow it derives.
 

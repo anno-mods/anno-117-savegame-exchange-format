@@ -192,6 +192,8 @@ def main():
             fail("%s: invalid entry needs class in %s and a reason" % (rel, CLASSES))
             continue
         expect = entry.get("expect", {})
+        if "tolerantReader" in entry and (entry["tolerantReader"] != "accept" or cls != "schema"):
+            fail("%s: tolerantReader may only be \"accept\" on a schema-class fixture" % rel)
         if cls == "envelope":
             if env is None:
                 fail("%s: expected envelope rejection, envelope_check accepted it" % rel)
