@@ -237,8 +237,8 @@ Items of other participants, trader offers and quest rewards are not the player'
 
 `trade.routes[]`: `id`, `name`, `manual` (true when the savegame's route entry carries `ManuallySaved`), `stations[]` in circuit order (the file order is the order), `ships[]`
 `{type, slots, count, modules}`. A station has `island` (absent on a non-player area), `slots[]`
-`{product, mode: load|unload, slot, amount}` (a stop that does both has slots of both modes; `amount` is a stored
-quantity, never assumed to be a full slot) and `ext`.
+`{product, mode: load|unload, slot, amount, ghost?}` (a stop that does both has slots of both modes; `amount` is a
+stored quantity, never assumed to be a full slot; `ghost` true marks ghost cargo, see Trade derivation) and `ext`.
 
 `trade.imports[]`: `{island, product, amount?, basis?, suppliers[]}`. `basis` is planned, measured or entered. A supplier is
 `{island}` or `{governor}` with `share?`, `amount?` (a minimum the user entered, t/min), `maximum?` (the most the
@@ -269,8 +269,20 @@ estimate (`basis` planned or measured). Readers that model imports take the supp
 amounts from their own demand and local supply (demand minus the output of fully utilized local production); they
 never take an amount from a share.
 
-Every derivation follows two rules: a route without ships (`ships` empty or all counts 0) moves no goods and gets no
-entry, and the suppliers one route gives for one good contain no cycle.
+Every derivation follows three rules: a route without ships (`ships` empty or all counts 0) moves no goods and gets no
+entry, the suppliers one route gives for one good contain no cycle, and ghost cargo gets no supply from the route.
+
+**Ghost cargo.** Players put a good on a route only to send the ship to a certain pier; the good never moves. A good is
+ghost cargo on a route when one of its slots on the route has `ghost: true`, or when all of the following hold:
+
+1. A station of the route loads it.
+2. Every station that loads it is an island of the file that builds no factory of the good (no `buildings[]` entry with
+   `built` above 0 for a factory type with the good as an output) and at which no route of the file unloads it.
+3. The recorded visits of the route name a net amount of another good and none of this one.
+
+The third condition keeps goods an island holds without building a factory for them (bought, an item's extra output, a
+quest). Without recorded movement on the route the conditions do not hold. A writer that detects ghost cargo sets
+`ghost: true` on every slot of the good on that route and otherwise writes the route as the game has it.
 
 Two derivations are in use.
 
@@ -305,7 +317,7 @@ neither derivation.
 The cases of R35 are `fixtures/valid/trade-*.json`; each holds routes and source-to-sink `trade.imports` outputs:
 point to point, distribution circuit with relays (AE13), relay net zero, manual one-slot route, distribution across
 sessions, multi-source collection, non-player station, same sink twice, loaded never unloaded, bidirectional circuit,
-shared supply, no ships.
+shared supply, no ships, ghost cargo.
 
 ## Construction materials (R50)
 

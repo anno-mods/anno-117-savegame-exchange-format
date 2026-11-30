@@ -185,6 +185,13 @@
       "derivationStatus": "candidate-pending-LD9"
     },
     {
+      "file": "valid/trade-ghost-cargo.json",
+      "valid": true,
+      "description": "R35 case: a good flagged ghost, which the loading island never has, gets no import; the other good of the route does.",
+      "tradeCase": "ghost-cargo",
+      "derivationStatus": "candidate-pending-LD9"
+    },
+    {
       "file": "valid/history-and-live.json",
       "valid": true,
       "description": "History series (values with start and step, timestamped points, game and wall clock), a live snapshot, recorded visits of two traders and a computed block (R28, R17)."

@@ -396,7 +396,8 @@
                     "product": { "type": "integer" },
                     "mode": { "type": "string", "description": "load or unload; other values are kept." },
                     "slot": { "type": "integer", "minimum": 0 },
-                    "amount": { "type": "number", "minimum": 0 }
+                    "amount": { "type": "number", "minimum": 0 },
+                    "ghost": { "type": "boolean", "description": "Ghost cargo: only sends the ship to a pier; no supply is derived." }
                   }
                 }
               },
