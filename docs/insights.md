@@ -2,7 +2,8 @@
 
 Measured facts and the decisions they led to. All numbers come from `Marcia 69` (22 islands, savegame 0x50) unless
 stated; the calculator config for it is older than the save. Requirement IDs refer to
-`docs/spec/exchange-format-requirements.md`.
+`docs/spec/exchange-format-requirements.md`. Paths under `docs/analysis/` exist on the
+`evidence` branch.
 
 ## The three models
 
@@ -68,8 +69,3 @@ Identity that all three share: the game island reference (session GUID, island i
 Derived plan v5 against v4: total production buildings 1998.6 -> 1053.7, imports 397.6 -> 612.1 t/min, because routes
 and disabled needs now enter the plan. Cinis 757.9 -> 495.5 buildings against 556 built factories. The routes model
 matches the save's ship count on 7 of 20 pairs that have map positions and is within 1 on 14.
-
-## Unresolved
-
-See `docs/roadmap.md`. The main open item is the mapping of game routes to calculator routes beyond the reference
-derivation (relays, order-dependent routes, the demand value used for "covers everything").

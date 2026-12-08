@@ -1,0 +1,18 @@
+[project]
+name = "anno117-savegame-exchange-format"
+version = "1.0.0"
+description = "Anno 117 exchange format: specification, JSON Schema and conformance fixtures"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.6", "jsonschema>=4.18"]
+
+[tool.ruff]
+line-length = 140
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
