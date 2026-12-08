@@ -265,7 +265,7 @@
               "effects": { "type": "array", "items": { "type": "integer" }, "description": "Per-target effects switched on." },
               "aqueduct": { "type": "boolean" },
               "modules": { "$ref": "#/$defs/guidBooleanMap", "description": "Module GUID -> attached (type-level)." },
-              "manualProductivity": { "type": "number", "minimum": 0 }
+              "manualProductivity": { "type": "number", "description": "Additive productivity percentage points, including negative adjustments." }
             }
           }
         },

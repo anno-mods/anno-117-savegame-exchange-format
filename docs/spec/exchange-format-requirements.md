@@ -203,6 +203,7 @@ Required keys are `format`, `formatVersion`, `generator.name` and `islands[].id`
 | `needNotes` | Population level GUID -> need GUID -> free text | calculator (`N[N].notes`) | core-optional |
 | `products` | Product GUID -> `producer` (factory GUID or none), `notes`. Without `producer`: the factory type with the most buildings of the good on the island, else the reader's default | calculator (`defaultSupplier.*`, `notes`); planner (`producers`) | core-optional |
 | `factories` | Factory GUID -> items `{item, boosted}` (off = not listed), `effects` (per-target effects switched on), `aqueduct`, `modules`, `manualProductivity` | calculator (`F[I].scaling`, `aqueductBuff`, `module[M]`); planner (`factories`); savegame (`aqueduct` only, a type-level projection by strict majority that the writer reports) | core-optional |
+| `extraDemand` | Product GUID -> additional nonnegative demand in t/min, independent of trade routes | calculator (`N.extraDemand`); planner (`extra_demand`) | core-optional |
 | `itemHolders[]` | Item-bearing building or ship: `kind` (`building` or `ship`, absent means building), GUID, instance id, position (x, z, optional height), rotation, enabled socket count, `route` (ship only: the route id), `items[]` in the sockets `{item, instance, slot, boosted, boostConditionMet, mythicEffect}` and `carried[]` for a ship's item cargo slots (item records, see "Item locations") | savegame | core-optional |
 | `itemStorage[]` | Items in the island's item storage (the game's unlimited item container of the area): item records `{item, instance?, slot?, count?, boosted?, boostConditionMet?}` | savegame | core-optional |
 | `moduleAttachments[]` | Attached production module: owner building GUID, owner instance id, module GUID, module instance id | savegame (`AreaEffectManager` ModuleOwner plus game asset metadata) | core-optional |
@@ -219,7 +220,7 @@ Required keys are `format`, `formatVersion`, `generator.name` and `islands[].id`
 | `position` | Island place on the map: template file, asset GUID, element index, coordinates; optional planner slot key | planner (`map_slot`); savegame | core-optional |
 | `islandItems[]` | Items whose effect covers the whole island `{item, boosted}`; no coverage applies | planner (`island_items`) | core-optional |
 | `materials` | Building materials produced on the island: switch and end factories per material (the same quantity as the `built` count of the material's factory with `fullyUtilize` on) | planner (`materials_on`, `materials`); the calculator reads the same quantity from the `buildings` entry of the end factory and does not write `materials` | core-optional |
-| `romanization`, `wonders`, `extraDemand` | Planner-side island inputs | planner | core-optional |
+| `romanization`, `wonders` | Planner-side island inputs | planner | core-optional |
 | `minimumStock` | Product GUID -> minimum stock fill level the island keeps (shared by all routes serving it) | savegame (`AreaInfo/PassiveTrade/MinimumStock`) | core-optional |
 | `layout` | Reserved: building positions, rotations, roads, fields | none yet (layout tool uses `ext`) | reserved core-optional |
 | `ext.<generator>` | Private island data | all | extension |

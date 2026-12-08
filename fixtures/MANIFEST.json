@@ -7,6 +7,11 @@
   },
   "fixtures": [
     {
+      "file": "valid/manual-production-and-demand.json",
+      "valid": true,
+      "description": "Signed additive productivity adjustments and route-independent extra demand in t/min."
+    },
+    {
       "file": "valid/minimal-third-party.json",
       "valid": true,
       "description": "Only the four required keys (AE6): format, formatVersion, generator.name, one island with an id."

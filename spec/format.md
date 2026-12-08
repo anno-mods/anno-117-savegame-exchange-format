@@ -96,10 +96,15 @@ key makes older files invalid.
 | `notes` | Residence building GUID -> text | core-optional |
 | `harbour` | `{warehouse, tradingSpots, item}` | core-optional |
 | `position` | The island's place on its map (see Maps) | core-optional |
-| `materials`, `romanization`, `wonders`, `extraDemand` | Planner-side island inputs | core-optional |
+| `materials`, `romanization`, `wonders` | Planner-side island inputs | core-optional |
+| `extraDemand` | Product GUID -> nonnegative finite demand in t/min without a consumer or trade route; zero means no extra demand | core-optional |
 | `minimumStock` | Product GUID -> minimum stock level in tons, an island attribute per good shared by all routes (R34); semantics below | core-optional |
 | `layout` | Reserved for building positions, rotations, roads and fields (R31) | reserved |
 | `ext.<generator>` | Private island data | extension |
+
+`factories[guid].manualProductivity` adds signed percentage points to the productivity-upgrade sum for that factory type on the island. It does not replace patron bonuses. An omitted value defaults to 0; a writer may omit zero.
+
+`extraDemand` is island/product data, independent of route endpoints and route amounts. A writer may omit zero values. Readers preserve unknown products and unmodeled leaves through their normal preservation mechanism.
 
 All coverage values are 0 to 100. `villaCoverage` is looked up in the order `byResidence`, `byLevel`, `default`.
 
@@ -116,6 +121,9 @@ All coverage values are 0 to 100. `villaCoverage` is looked up in the order `byR
   all islands, reaches the threshold of 4000. A reader may derive them from devotion and reports a mismatch.
 - **Area effects.** A writer that lists an area effect in `factories[f].effects` also states the effect that grants it
   in `islands[].effects`. A reader may drop a factory effect without its granting effect and reports it.
+- **Blocked buffs.** Effect keys state what is switched on, including an effect whose buffs another one blocks on the same
+  target (a larger granary over a smaller one). A reader derives the blocking from its game data; a writer does not
+  remove or zero the blocked entry.
 
 **`minimumStock` semantics.** The level limits only what a route loads at that island. The island's own consumers and production buildings ignore it and use the stock down to zero. A route loads a good at the island only as long as storage stays at or above the level; a stop that only unloads the good is not limited by its own island's level. The stock above a level is one pool shared by all routes that load the good there, so a route that finds the pool already taken by another route loads, and therefore unloads at its destinations, less than configured. At a relay stop that unloads and loads the same good the effect shows in the net visit amount: with a level of 50 t, 40 t in storage, an unload slot of 100 t and a load slot of 100 t, the ship unloads 100 t, loads 90 t (storage 140 t down to 50 t) and the visit records a net of +10 t. After such a visit storage equals the level; the level becomes a supply risk only when consumption before the next visit exceeds it. A level is stored once per island and good and is never a property of a route station. Consumers must not read a recorded net visit amount as the configured unload amount.
 
