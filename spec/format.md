@@ -1,10 +1,9 @@
-# Anno 117 exchange format, version 1.0 draft
+# Anno 117 exchange format, version 1.0
 
-The draft wire contract consists of this specification and the schema.
+The wire contract consists of this specification and the schema.
 The machine-readable contract is
 `schema/anno117-exchange.schema.json` (JSON Schema draft 2020-12); the examples are in `fixtures/`.
-`R<n>` and `AE<n>` refer to the requirements document of the planning repository
-(`anno-117-savegame-exchange-format`, `docs/spec/exchange-format-requirements.md`).
+`R<n>` and `AE<n>` refer to the [requirements document](../docs/spec/exchange-format-requirements.md).
 
 ## Principles
 
@@ -324,7 +323,7 @@ and no source has no flow.
 4. Roles that cannot be read from slot modes (every stop of a route both loads and unloads a good) come from the signs of the
    recorded net amounts: a station with a positive net of the product is a sink, a station with a negative net is a source.
 Tool-specific supplier mappings are in [conversion-rules.md](conversion-rules.md). Measured errors and their
-workload belong to [the trade analysis](../docs/analysis/derived-trade-flow-accuracy/analysis.md); they measure
+workload belong to [the trade analysis](https://github.com/anno-mods/anno-117-savegame-exchange-format/blob/evidence/docs/analysis/derived-trade-flow-accuracy/analysis.md); they measure
 neither derivation.
 
 The cases of R35 are `fixtures/valid/trade-*.json`; each holds routes and source-to-sink `trade.imports` outputs:

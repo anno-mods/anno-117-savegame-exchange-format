@@ -109,92 +109,79 @@
       "file": "valid/trade-point-to-point.json",
       "valid": true,
       "description": "R35 case: one source, one sink.",
-      "tradeCase": "point-to-point",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "point-to-point"
     },
     {
       "file": "valid/trade-distribution-circuit-relays.json",
       "valid": true,
       "description": "R35 case: load-only source, three load-and-unload stops, unload-only last stop (AE13): four imports, source share 1.",
-      "tradeCase": "distribution-circuit-relays",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "distribution-circuit-relays"
     },
     {
       "file": "valid/trade-relay-net-zero.json",
       "valid": true,
       "description": "R35 case: a load-and-unload stop whose recorded visits net to zero is a pure relay and gets no import.",
-      "tradeCase": "relay-net-zero",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "relay-net-zero"
     },
     {
       "file": "valid/trade-manual-one-slot.json",
       "valid": true,
       "description": "R35 case: a manually saved route with one slot.",
-      "tradeCase": "manual-one-slot",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "manual-one-slot"
     },
     {
       "file": "valid/trade-distribution-across-sessions.json",
       "valid": true,
       "description": "R35 case: source in Latium, sinks in Latium and Aegyptus.",
-      "tradeCase": "distribution-across-sessions",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "distribution-across-sessions"
     },
     {
       "file": "valid/trade-multi-source-collection.json",
       "valid": true,
       "description": "R35 case: two sources load different slots, one island unloads both: shares by unload amount.",
-      "tradeCase": "multi-source-collection",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "multi-source-collection"
     },
     {
       "file": "valid/trade-non-player-station.json",
       "valid": true,
       "description": "R35 case: a station on a non-player area has no island id; its leg is dropped.",
-      "tradeCase": "non-player-station",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "non-player-station"
     },
     {
       "file": "valid/trade-same-sink-twice.json",
       "valid": true,
       "description": "R35 case: one island visited twice in one lap, served by different sources each time.",
-      "tradeCase": "same-sink-twice",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "same-sink-twice"
     },
     {
       "file": "valid/trade-loaded-never-unloaded.json",
       "valid": true,
       "description": "R35 case: a good is loaded and no stop unloads it: no import.",
-      "tradeCase": "loaded-never-unloaded",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "loaded-never-unloaded"
     },
     {
       "file": "valid/trade-bidirectional-circuit.json",
       "valid": true,
       "description": "R35 case: each island supplies the other with a different good.",
-      "tradeCase": "bidirectional-circuit",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "bidirectional-circuit"
     },
     {
       "file": "valid/trade-shared-supply.json",
       "valid": true,
       "description": "R35 case: two routes with different ships supply the same island and good: shares by ship count times unload amount.",
-      "tradeCase": "shared-supply",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "shared-supply"
     },
     {
       "file": "valid/trade-no-ships.json",
       "valid": true,
       "description": "R35 case: a route without ships moves no goods and gets no entry.",
-      "tradeCase": "no-ships",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "no-ships"
     },
     {
       "file": "valid/trade-ghost-cargo.json",
       "valid": true,
       "description": "R35 case: a good flagged ghost, which the loading island never has, gets no import; the other good of the route does.",
-      "tradeCase": "ghost-cargo",
-      "derivationStatus": "candidate-pending-LD9"
+      "tradeCase": "ghost-cargo"
     },
     {
       "file": "valid/history-and-live.json",
@@ -417,5 +404,5 @@
       }
     }
   ],
-  "status": "draft; trade derivation expectations pending LD9"
+  "status": "1.0"
 }

@@ -5,9 +5,7 @@ Research and reference implementation for a tool-neutral exchange format between
 bundles the requirements, the investigations, the scripts, the saves and the tests needed to review the work and to
 implement the planner side.
 
-Status: the draft schema, specification text and fixtures are available in this checkout. Consumer integration
-remains before a v1.0.0 release.
-The standalone release repository is planned as `anno-117-exchange-format`; this evidence bundle is not a release.
+Status: version 1.0 of the format is released as tag `v1.0.0` on `main`; this evidence bundle is not a release.
 
 This is the `evidence` branch. `main` carries the specification, general findings and roadmap only; this branch adds
 the saves, derived configs, scripts, probes, accuracy analysis and tests that reproduce and challenge them.
@@ -26,7 +24,7 @@ the saves, derived configs, scripts, probes, accuracy analysis and tests that re
 | Question | Read |
 | --- | --- |
 | What must the format and the tools do? Requirements R1-R56 and acceptance examples | [`docs/spec/exchange-format-requirements.md`](docs/spec/exchange-format-requirements.md) |
-| What is the draft wire contract? | [`spec/format.md`](spec/format.md), [`spec/conversion-rules.md`](spec/conversion-rules.md), [`schema/anno117-exchange.schema.json`](schema/anno117-exchange.schema.json) |
+| What is the wire contract? | [`spec/format.md`](spec/format.md), [`spec/conversion-rules.md`](spec/conversion-rules.md), [`schema/anno117-exchange.schema.json`](schema/anno117-exchange.schema.json) |
 | Which examples and rejection cases must tools support? | [`fixtures/MANIFEST.json`](fixtures/MANIFEST.json) |
 | What did the investigations find (savegame, calculator, planner, accuracy figures)? | [`docs/insights.md`](docs/insights.md) |
 | Where does each value live in the savegame? | [`docs/findings/savegame-structure.md`](docs/findings/savegame-structure.md) |
@@ -91,7 +89,7 @@ It needs [RdaConsole](https://github.com/anno-mods/RdaConsole) and
 ## Folder overview
 
 ```
-schema/           JSON Schema for the draft wire contract
+schema/           JSON Schema for the wire contract
 spec/             format semantics and tool conversion rules
 fixtures/         synthetic examples and invalid cases, indexed by MANIFEST.json
 docs/spec/        requirements and acceptance examples
@@ -106,9 +104,9 @@ tests/            pytest suite (offline, planner-dependent, slow/needs_save)
 outputs/          generated files (empty in git)
 ```
 
-## Vendoring the draft
+## Vendoring
 
-From the chosen specification checkout, run `python scripts/vendor.py --dest <consumer>/vendor/anno117-exchange`.
+From a checkout of a release tag on `main`, run `python scripts/vendor.py --dest <consumer>/vendor/anno117-exchange`.
 Use the same command with `--check` to compare the copy. It copies `schema/` and `fixtures/` and writes `VERSION`;
 the schema is at `vendor/anno117-exchange/schema/anno117-exchange.schema.json`. Released consumers must pin a reviewed tag.
 The script does not copy this repository's saves, configs or research data.

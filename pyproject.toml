@@ -1,6 +1,6 @@
 [project]
 name = "anno117-savegame-exchange-format"
-version = "0.1.0"
+version = "1.0.0"
 description = "Savegame to calculator/planner exchange format: investigation scripts, data and checks"
 requires-python = ">=3.11"
 dependencies = []

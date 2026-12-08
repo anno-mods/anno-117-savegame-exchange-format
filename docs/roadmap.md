@@ -5,21 +5,10 @@ detail and acceptance examples (AE1-AE26). The unit lists are in `docs/plans/cal
 `planner-implementation-plan.md` (P0-P11) and `layout-tool-implementation-plan.md` (L1-L10); `docs/plans/scoping-synthesis.md`
 holds the decisions that span them.
 
-## Specification repo (`anno-117-exchange-format`)
+## Specification
 
-Draft artifacts are in this checkout: `schema/`, `spec/`, `fixtures/`, `tests/validate-fixtures.py` and
-`scripts/vendor.py`. The work below includes their review and release into the standalone specification repository.
-
-- JSON Schema (draft 2020-12) for the envelope and all catalog keys; no closed lists for regions, building kinds,
-  effect kinds, source kinds or DLC names (R19).
-- Specification text: key catalog with scope, type, writers and placement (core / core-optional / extension), area key
-  layout, coordinate system, conversion rules, the trade-flow derivations (R37, R51).
-- Conformance fixtures shared by all implementations (R20, R35): minimal file, unknown generator, newer minor
-  version, preserved unknown fields, deletion and rename of islands, unknown region/building/effect GUIDs, trade
-  constellations, construction materials (4 sawmills on Cinis).
-- One vendoring script (`scripts/vendor.py`) and release tags per format version; the other repos vendor schema and
-  fixtures at a tag and check the copy.
-- Planner-only data stays in `ext.planner`; the island inputs both tools share are catalog keys.
+Version 1.0 (schema, specification text, conversion rules, conformance fixtures, `scripts/vendor.py`) is released as
+tag `v1.0.0` on `main`. Consumers vendor schema and fixtures at a tag and check the copy.
 
 ## Planner (Taludas)
 
@@ -67,7 +56,6 @@ Draft artifacts are in this checkout: `schema/`, `spec/`, `fixtures/`, `tests/va
 
 ## Open questions
 
-- The 1.0 tag follows once the calculator and the planner implement the format.
 - Third-party traders as suppliers (`{"trader": GUID}` with trader harbours): postponed. Writers keep them in
   `ext.<generator>`.
 - Accuracy of the hop chain and the source-to-sink derivation against recorded flows.

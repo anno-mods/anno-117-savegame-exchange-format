@@ -14,7 +14,7 @@ execution: code
 ## Goal Capsule
 
 - **Objective:** A tool-neutral exchange format for Anno 117 plans, with import and export in the Taludas Planner (separate repo) and the anno-117-calculator (sibling repo, owned by Nico/DuxVitae), and a savegame writer in the Anno-117-Layout-Tool repo as the first third-party-style implementation.
-- **Product authority:** Nico. This document holds the scope decisions of the brainstorm; the key catalog is the first draft of the format and is refined during planning.
+- **Product authority:** Nico. This document holds the scope decisions; the normative key catalog is [`spec/format.md`](../../spec/format.md) with the schema.
 - **Open blockers:** none.
 
 ## Product Contract
@@ -149,7 +149,7 @@ Envelope shape (illustrative; the specification fixes names):
 }
 ```
 
-Required keys are `format`, `formatVersion`, `generator.name` and `islands[].id`. The catalog lists keys new in the format. Names are working names.
+Required keys are `format`, `formatVersion`, `generator.name` and `islands[].id`. The catalog lists keys new in the format.
 
 **Document scope**
 
